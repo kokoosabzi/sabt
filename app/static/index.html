@@ -305,7 +305,8 @@
   const $ = id => document.getElementById(id);
   let token = sessionStorage.getItem('sabt_token') || '';
   let page = 0, limit = 50, activePage = 'dashboard';
-  let stagedContractImport = null;\n  let parentContractOptions = null;
+  let stagedContractImport = null;
+  let parentContractOptions = null;
   let activeOperation = null;
   let operationsProjectId = null;
   let operationsCache = [];
