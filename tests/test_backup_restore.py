@@ -17,6 +17,7 @@ def _create_database(path: Path, value: str) -> None:
         connection.execute("INSERT INTO alembic_version(version_num) VALUES ('test-head')")
         connection.execute("CREATE TABLE records (id INTEGER PRIMARY KEY, value TEXT NOT NULL)")
         connection.execute("INSERT INTO records(value) VALUES (?)", (value,))
+        connection.commit()
 
 
 def _read_value(path: Path) -> str:
