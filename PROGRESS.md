@@ -1,5 +1,15 @@
 # SABT Development Progress
 
+## Windows CI stabilization and review gate — 2026-11-30
+
+- **Exact-head verification at the time of this entry:** commit `6c33f6cdd28677eb3d6934b34bcf6c128c01cff3` passed both Windows CI runs: [Pull Request run 46488186805](https://github.com/kokoosabzi/sabt/actions/runs/46488186805) and [branch push run 46488179993](https://github.com/kokoosabzi/sabt/actions/runs/46488179993). The Windows test job reported **272 passed, 4 warnings**; fresh SQLite upgrade, Alembic head, downgrade/re-upgrade, and the Windows launcher/transfer/backup/restore/restart smoke all passed.
+- **Windows smoke coverage:** checked the legacy-database safety guard, setup, initial administrator, startup, Health/Portal, login, first project, Parent Contract `760123`, approved Buyer / Transferee transfer to `760123/1`, online backup, post-backup mutation, offline restore, restored transfer ownership, restart persistence, and process/PID cleanup.
+- **Review findings:** CI previously syntax-checked only the two external Koko JavaScript files, not the large inline script in `app/static/index.html`; a previous browser failure had originated in that inline script. The coding-agent merge guidance also contradicted the user's explicit Windows acceptance gate.
+- **Hardening added after the verified commit:** introduced `scripts/check_inline_js.py` and `tests/test_portal_inline_script_syntax.py` so the inline portal script is checked by Node during the Windows pytest run; aligned `SKILL.md` and `AGENTS.md` with the explicit manual Windows acceptance and user-approval merge gate.
+- **Verification pending for the hardening commits:** rerun exact-head Windows CI after these new changes. Do not mark the inline syntax regression test as passed until that run completes.
+- **Release gate:** PR #61 remains Draft and unmerged. Manual installation and acceptance on the user's own Windows PC, human visual review, and explicit merge authorization are still required. Linux and Android remain out of scope.
+- **Next:** obtain green exact-head CI for the new syntax guard and documentation changes; then prepare the controlled Windows candidate for user acceptance. No feature expansion before this gate.
+
 ## Transfer operation portal and Windows MVP verification — 2026-11-20
 
 - **Portal implementation:** added a Koko UI workspace dedicated to Parent Contract transfers. It loads the project's enabled `TRANSFER` type, people, properties, and active party roles; resolves the six-digit Parent Contract to its project-scoped record; creates the Operation; adds parties with optimistic version checks; and finalizes the transfer.
