@@ -2,7 +2,7 @@ name: SABT foundation checks
 
 on:
   push:
-    branches: [main, "codex/**", "ui/**"]
+    branches: [main, "codex/**", "ui/**", "feature/**"]
   pull_request:
     branches: [main]
 
