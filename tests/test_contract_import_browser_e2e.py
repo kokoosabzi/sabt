@@ -146,7 +146,10 @@ def _login(page: Page, base_url: str) -> None:
         if "/auth/login" in response.url or "/projects" in response.url
         else None,
     )
-    _login(page, base_url)
+    page.goto(base_url + "/portal/")
+    page.get_by_label("نام کاربری").fill("browser-import-admin")
+    page.get_by_label("گذرواژه").fill("e2e-test-password")
+    page.get_by_role("button", name="ورود امن").click()
     try:
         expect(page.locator("#appView")).to_be_visible(timeout=5000)
     except AssertionError as exc:
