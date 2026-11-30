@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,7 @@ from app.backup import BackupError, create_backup, restore_backup
 
 def _create_database(path: Path, value: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute(
             "CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)"
@@ -16,10 +17,11 @@ def _create_database(path: Path, value: str) -> None:
         connection.execute("INSERT INTO alembic_version(version_num) VALUES ('test-head')")
         connection.execute("CREATE TABLE records (id INTEGER PRIMARY KEY, value TEXT NOT NULL)")
         connection.execute("INSERT INTO records(value) VALUES (?)", (value,))
+        connection.commit()
 
 
 def _read_value(path: Path) -> str:
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         return connection.execute("SELECT value FROM records ORDER BY id LIMIT 1").fetchone()[0]
 
 
@@ -39,6 +41,9 @@ def test_online_backup_captures_committed_wal_data(tmp_path):
 
         backup = create_backup(source, tmp_path / "backups")
         assert backup.is_file()
+        with sqlite3.connect(backup) as snapshot:
+            assert snapshot.execute("PRAGMA journal_mode").fetchone()[0].lower() == "delete"
+        assert not Path(f"{backup}-wal").exists()
         assert _read_value(backup) == "committed in WAL"
     finally:
         connection.close()
@@ -60,10 +65,10 @@ def test_restore_replaces_database_and_creates_pre_restore_safety_copy(tmp_path)
 
     assert safety is not None and safety.is_file()
     assert safety.name.startswith("sabt-pre-restore-")
-    assert _read_value(safety) == "current live data"
-    assert _read_value(target) == "from backup"
     assert not Path(f"{target}-wal").exists()
     assert not Path(f"{target}-shm").exists()
+    assert _read_value(safety) == "current live data"
+    assert _read_value(target) == "from backup"
 
 
 def test_restore_refuses_to_run_while_server_pid_file_exists(tmp_path):
