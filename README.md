@@ -1,6 +1,6 @@
 # SABT
 
-SABT is a Persian-first local/LAN document and operation management system for real-estate registration workflows.
+SABT is a Persian-first document and operation management system for real-estate registration workflows. The current MVP target is a single Windows desktop installation using local SQLite; LAN access is not enabled in this candidate.
 
 ## Architecture baseline
 
@@ -22,7 +22,7 @@ Core documents:
 Before implementing a feature, read the development guide and update `PROGRESS.md` with actual verification results. `PROGRESS.md` is the current execution ledger; older dated entries are historical and may be superseded by later verified entries.
 
 ## Current development status
-This development branch adds authenticated project onboarding, manual Parent Contract creation, staged CSV/XLSX import, operation creation/party/workflow/finalization APIs, transactional transfer child numbering, authorized current-owner history, Jalali reporting, CSV/Excel exports, browser print views, and Windows setup/backup/restore launchers. It is still an early MVP/API slice rather than a complete production UI. Full person/property administration screens, end-user operation forms, broader workflow-event coverage, restrictions, managed documents, appointments/reminders, templates/PDF generation, and release packaging remain future work. See `PROGRESS.md` for the verified state and next task.
+This integrated Windows candidate combines authenticated project onboarding, single and bulk Parent Contract entry, transfer operation workflow, authorized current-owner history, Jalali reporting, CSV/Excel exports, browser print views, and Windows setup/backup/restore launchers. It remains an early MVP rather than a complete production system. Full operation-specific forms, approval/decision records, managed document workflows, restrictions, appointments/reminders, templates/PDF generation, and release packaging remain future work. Manual installation and acceptance on the user's Windows PC and human visual review are still required. Linux and Android are outside the current release scope. See `PROGRESS.md` for exact verification status and remaining gates.
 
 ## Core rule
 SABT does not process money. Financial activity occurs outside the system; related receipts or scans may be stored as operation documents.
