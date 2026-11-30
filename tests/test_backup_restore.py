@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,7 @@ from app.backup import BackupError, create_backup, restore_backup
 
 def _create_database(path: Path, value: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute(
             "CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)"
@@ -19,7 +20,7 @@ def _create_database(path: Path, value: str) -> None:
 
 
 def _read_value(path: Path) -> str:
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         return connection.execute("SELECT value FROM records ORDER BY id LIMIT 1").fetchone()[0]
 
 
