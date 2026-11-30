@@ -134,15 +134,36 @@ def browser_app():
         engine.dispose()
 
 
+def _login(page: Page, base_url: str) -> None:
+    page_errors: list[str] = []
+    relevant_responses: list[str] = []
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
+    page.on(
+        "response",
+        lambda response: relevant_responses.append(
+            f"{response.status} {response.url}"
+        )
+        if "/auth/login" in response.url or "/projects" in response.url
+        else None,
+    )
+    _login(page, base_url)
+    try:
+        expect(page.locator("#appView")).to_be_visible(timeout=5000)
+    except AssertionError as exc:
+        login_error = page.locator("#loginError").inner_text()
+        raise AssertionError(
+            "Browser login did not reveal the application. "
+            f"loginError={login_error!r}; pageErrors={page_errors!r}; "
+            f"responses={relevant_responses!r}"
+        ) from exc
+
+
 def test_browser_contract_import_full_preview_correct_revalidate_confirm(browser_app, page: Page, tmp_path: Path):
     base_url = browser_app["base_url"]
     project_id = browser_app["project_id"]
     person_id = browser_app["person_id"]
 
-    page.goto(base_url + "/portal/")
-    page.get_by_label("نام کاربری").fill("browser-import-admin")
-    page.get_by_label("گذرواژه").fill("e2e-test-password")
-    page.get_by_role("button", name="ورود امن").click()
+    _login(page, base_url)
 
     import_nav = page.get_by_role("button", name="ورود گروهی قراردادها")
     expect(import_nav).to_be_visible()
@@ -186,10 +207,7 @@ def test_browser_contract_import_full_preview_correct_revalidate_confirm(browser
 
 
 def test_browser_jalali_calendar_and_time_selectors_submit_project_local_period(browser_app, page: Page):
-    page.goto(browser_app["base_url"] + "/portal/")
-    page.get_by_label("نام کاربری").fill("browser-import-admin")
-    page.get_by_label("گذرواژه").fill("e2e-test-password")
-    page.get_by_role("button", name="ورود امن").click()
+    _login(page, browser_app["base_url"])
 
     expect(page.locator("#startAt")).to_have_attribute("readonly", "")
     expect(page.locator("#startAt")).to_have_attribute("aria-haspopup", "dialog")
@@ -232,10 +250,7 @@ def test_browser_jalali_calendar_and_time_selectors_submit_project_local_period(
 
 
 def test_browser_summary_print_view_is_rtl_and_pdf_ready(browser_app, page: Page):
-    page.goto(browser_app["base_url"] + "/portal/")
-    page.get_by_label("نام کاربری").fill("browser-import-admin")
-    page.get_by_label("گذرواژه").fill("e2e-test-password")
-    page.get_by_role("button", name="ورود امن").click()
+    _login(page, browser_app["base_url"])
     expect(page.locator("#createdMetric")).not_to_have_text("—")
 
     with page.expect_popup() as popup_info:
@@ -249,10 +264,7 @@ def test_browser_summary_print_view_is_rtl_and_pdf_ready(browser_app, page: Page
 
 
 def test_browser_jalali_picker_today_close_escape_and_month_year_boundaries(browser_app, page: Page):
-    page.goto(browser_app["base_url"] + "/portal/")
-    page.get_by_label("نام کاربری").fill("browser-import-admin")
-    page.get_by_label("گذرواژه").fill("e2e-test-password")
-    page.get_by_role("button", name="ورود امن").click()
+    _login(page, browser_app["base_url"])
 
     start = page.locator("#startAt")
     picker = page.locator("#jalaliPicker")
@@ -312,10 +324,7 @@ def test_browser_jalali_picker_today_close_escape_and_month_year_boundaries(brow
 
 
 def test_browser_koko_theme_persistence_and_workspace_tab_close(browser_app, page: Page):
-    page.goto(browser_app["base_url"] + "/portal/")
-    page.get_by_label("نام کاربری").fill("browser-import-admin")
-    page.get_by_label("گذرواژه").fill("e2e-test-password")
-    page.get_by_role("button", name="ورود امن").click()
+    _login(page, browser_app["base_url"])
 
     # Theme controls apply immediately and survive a full page reload.
     launcher = page.locator("#koko-theme-launcher")
@@ -372,10 +381,7 @@ def test_browser_koko_theme_persistence_and_workspace_tab_close(browser_app, pag
     expect(page.locator("#eventsPage")).to_be_visible()
 
 def test_browser_people_and_properties_forms_use_project_scoped_apis(browser_app, page: Page):
-    page.goto(browser_app['base_url'] + '/portal/')
-    page.get_by_label('نام کاربری').fill('browser-import-admin')
-    page.get_by_label('گذرواژه').fill('e2e-test-password')
-    page.get_by_role('button', name='ورود امن').click()
+    _login(page, browser_app['base_url'])
 
     page.locator("#sabtNav button[data-page='people']").click()
     page.locator('#personFirstName').fill('مریم')
@@ -413,10 +419,7 @@ def test_browser_people_and_properties_forms_use_project_scoped_apis(browser_app
 
 
 def test_browser_single_parent_contract_creation_uses_project_people_and_preview(browser_app, page: Page):
-    page.goto(browser_app["base_url"] + "/portal/")
-    page.get_by_label("نام کاربری").fill("browser-import-admin")
-    page.get_by_label("گذرواژه").fill("e2e-test-password")
-    page.get_by_role("button", name="ورود امن").click()
+    _login(page, browser_app["base_url"])
 
     page.locator('#sabtNav button[data-page="contractCreate"]').click()
     person_select = page.locator("#parentContractPerson")
