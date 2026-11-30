@@ -8,7 +8,8 @@ on:
 
 jobs:
   test-and-migrate:
-    runs-on: ubuntu-latest
+    name: Windows tests and migrations
+    runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - name: Check out repository
@@ -38,7 +39,7 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          rm -f sabt.db
+          Remove-Item sabt.db -Force -ErrorAction SilentlyContinue
           alembic upgrade head
       - name: Verify Alembic head
         run: alembic current
