@@ -560,3 +560,6 @@ Continue Phase 0 foundation audit: verify authorization/project isolation across
 
 
 - First installer CI attempt (run 51891143595) correctly reached PyInstaller but failed because the relative --add-data paths were resolved relative to the generated spec/work directory. The workflow now supplies absolute source paths and no longer attempts to collect Alembic's optional test submodules. No installer artifact was produced by that failed attempt.
+
+
+- Second installer CI attempt (run 51891270407) successfully built SABT.exe and SABT-Setup.exe, silently installed the package, applied migrations, reported needs-admin, started the packaged server, passed Health and Portal checks, stopped the server, and removed the PID file. The final uninstall-preservation assertion failed because a PowerShell environment variable was set only in the preceding workflow step and was not persisted to the next step. The check now resolves the isolated data path directly from RUNNER_TEMP; this was a test-harness issue, not a product uninstall deletion. The failed run did not publish an artifact.
