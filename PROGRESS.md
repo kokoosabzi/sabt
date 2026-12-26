@@ -563,3 +563,6 @@ Continue Phase 0 foundation audit: verify authorization/project isolation across
 
 
 - Second installer CI attempt (run 51891270407) successfully built SABT.exe and SABT-Setup.exe, silently installed the package, applied migrations, reported needs-admin, started the packaged server, passed Health and Portal checks, stopped the server, and removed the PID file. The final uninstall-preservation assertion failed because a PowerShell environment variable was set only in the preceding workflow step and was not persisted to the next step. The check now resolves the isolated data path directly from RUNNER_TEMP; this was a test-harness issue, not a product uninstall deletion. The failed run did not publish an artifact.
+
+
+- Third installer CI attempt (run 51891477983) again passed the complete packaged install/start/Health/Portal/stop smoke. The uninstall assertion still referenced the step-local SABT_DATA_DIR in its separate step; the previous patch changed the earlier database-existence assertion but not this second occurrence. Both assertions now use the same explicit RUNNER_TEMP data path. The installer artifact was not published by the failed run.
