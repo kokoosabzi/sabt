@@ -557,3 +557,6 @@ Continue Phase 0 foundation audit: verify authorization/project isolation across
 - Added a Windows GitHub Actions workflow that builds with PyInstaller, compiles the installer with Inno Setup, installs it silently, checks migrations and first-admin status, verifies Health/Portal startup and stop/PID cleanup, uninstalls, and verifies database preservation.
 - Build and validation pending: the installer is not considered delivered until the Windows workflow completes successfully and its SABT-Setup.exe artifact is retrieved and verified.
 - Release limitations: x64 Windows 10/11 only; the installer is not code-signed; SmartScreen may show an unknown-publisher warning; local-only server binding remains unchanged. Manual installation and visual acceptance on the user's own Windows PC are still required.
+
+
+- First installer CI attempt (run 51891143595) correctly reached PyInstaller but failed because the relative --add-data paths were resolved relative to the generated spec/work directory. The workflow now supplies absolute source paths and no longer attempts to collect Alembic's optional test submodules. No installer artifact was produced by that failed attempt.
