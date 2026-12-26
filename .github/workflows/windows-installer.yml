@@ -42,18 +42,19 @@ jobs:
       - name: Build self-contained SABT application directory
         shell: pwsh
         run: |
+          $root = (Get-Location).Path
           $pyinstallerArgs = @(
             "--noconfirm", "--clean", "--onedir", "--console",
             "--name", "SABT", "--distpath", "dist", "--workpath", "build", "--specpath", "build",
-            "--collect-submodules", "app", "--collect-submodules", "alembic",
+            "--collect-submodules", "app",
             "--collect-all", "uvicorn", "--collect-all", "fastapi", "--collect-all", "starlette",
             "--collect-all", "sqlalchemy", "--collect-all", "pydantic", "--collect-all", "pydantic_settings",
             "--collect-all", "openpyxl", "--collect-all", "tzdata", "--collect-all", "multipart",
             "--hidden-import", "uvicorn.protocols.http.h11_impl",
             "--hidden-import", "uvicorn.lifespan.on",
-            "--add-data", "app/static;app/static",
-            "--add-data", "alembic;alembic",
-            "--add-data", "alembic.ini;."
+            "--add-data", "$root\app\static;app\static",
+            "--add-data", "$root\alembic;alembic",
+            "--add-data", "$root\alembic.ini;."
           )
           python -m PyInstaller @pyinstallerArgs packaging/windows/sabt_cli.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
