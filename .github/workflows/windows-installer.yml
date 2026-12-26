@@ -107,7 +107,7 @@ jobs:
           if (-not (Test-Path $uninstaller)) { throw "Inno Setup uninstaller was not created." }
           $result = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait -PassThru
           if ($result.ExitCode -ne 0) { throw "Silent uninstall failed." }
-          if (-not (Test-Path (Join-Path $env:SABT_DATA_DIR "sabt.db"))) { throw "Uninstall removed the user's SABT database." }
+          if (-not (Test-Path (Join-Path (Join-Path $env:RUNNER_TEMP "SABT-Data") "sabt.db"))) { throw "Uninstall removed the user's SABT database." }
       - name: Publish installer artifact
         uses: actions/upload-artifact@v4
         with:
