@@ -569,3 +569,9 @@ Continue Phase 0 foundation audit: verify authorization/project isolation across
 
 
 - Fourth installer CI attempt (run 51891690530) passed PyInstaller, Inno Setup compilation, silent install, migrations, first-admin status, packaged server startup, Health and Portal checks, stop/PID cleanup, and uninstall while preserving the database. Artifact upload alone failed because a backslash was accidentally retained before the GitHub Actions run-number expression in the artifact name. The workflow now removes that invalid character; the previous run did not publish an artifact.
+
+
+- **Installer build succeeded:** GitHub Actions run [51891916559](https://github.com/kokoosabzi/sabt/actions/runs/51891916559), source commit fa8d5bc72eb9099ee4ecb2da5a309a6df6fcbc0e, completed successfully. PyInstaller build, Inno Setup compilation, silent install, fresh SQLite migration, needs-admin state, packaged server Health and Portal checks, stop/PID cleanup, silent uninstall, and preservation of the user database all passed.
+- **Generated artifact:** SABT-Windows-Setup-5, artifact ID 17889998514, 23,087,520-byte ZIP containing SABT-Setup.exe (23,636,139 bytes). Artifact retention expires 2027-01-25.
+- **Installer SHA-256:** d3263aa2482a77675d0839ce968ab26fdc4f4184695e2b3e23360f42e76feb0c.
+- The artifact was downloaded and the contained executable extracted for delivery in this conversation. This build is not code-signed. Manual installation and visual/operational acceptance on the user's own Windows PC remain the final release gate.
