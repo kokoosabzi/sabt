@@ -98,7 +98,7 @@ jobs:
           & $exe stop
           if ($LASTEXITCODE -ne 0) { throw "Packaged server stop command failed." }
           if (Test-Path (Join-Path $env:SABT_RUN_DIR "server.pid")) { throw "Packaged launcher left a stale PID file." }
-          if (-not (Test-Path (Join-Path $env:SABT_DATA_DIR "sabt.db"))) { throw "Packaged installer did not create the configured SQLite database." }
+          if (-not (Test-Path (Join-Path (Join-Path $env:RUNNER_TEMP "SABT-Data") "sabt.db"))) { throw "Packaged installer did not create the configured SQLite database." }
       - name: Verify uninstall preserves user data
         shell: pwsh
         run: |
