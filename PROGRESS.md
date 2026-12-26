@@ -547,3 +547,13 @@ Continue Phase 0 foundation audit: verify authorization/project isolation across
 - **Installer status:** this candidate is installable through `setup.bat` but is not a standalone EXE/MSI. It requires Python 3.12, Python Launcher, and internet access for initial package installation. Runtime data is stored separately under `%LOCALAPPDATA%\\SABT`.
 - **Release gate remains open:** the user has not yet reported a successful installation and visual/operational acceptance on their own Windows PC. PR #61 remains Draft and must not be merged until that acceptance and explicit authorization.
 - **Next:** perform the controlled Windows installation and acceptance checklist; record defects and fix them in a focused change. Only after acceptance should standalone installer packaging be treated as the next release task.
+
+
+## Standalone Windows installer implementation — 2026-12-26
+
+- PR #61 was merged into main after explicit user approval (squash merge cd48e818ba3c2097df230f3d7c4480b4968ad9da).
+- Added a self-contained Windows CLI entry point for setup, migrations, first-admin bootstrap, local start/stop, and SQLite backup/restore.
+- Added an Inno Setup definition for a per-user SABT-Setup.exe. Program files are installed separately from %LOCALAPPDATA%\SABT; uninstall deliberately preserves the database and backups.
+- Added a Windows GitHub Actions workflow that builds with PyInstaller, compiles the installer with Inno Setup, installs it silently, checks migrations and first-admin status, verifies Health/Portal startup and stop/PID cleanup, uninstalls, and verifies database preservation.
+- Build and validation pending: the installer is not considered delivered until the Windows workflow completes successfully and its SABT-Setup.exe artifact is retrieved and verified.
+- Release limitations: x64 Windows 10/11 only; the installer is not code-signed; SmartScreen may show an unknown-publisher warning; local-only server binding remains unchanged. Manual installation and visual acceptance on the user's own Windows PC are still required.
