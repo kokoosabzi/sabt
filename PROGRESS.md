@@ -566,3 +566,6 @@ Continue Phase 0 foundation audit: verify authorization/project isolation across
 
 
 - Third installer CI attempt (run 51891477983) again passed the complete packaged install/start/Health/Portal/stop smoke. The uninstall assertion still referenced the step-local SABT_DATA_DIR in its separate step; the previous patch changed the earlier database-existence assertion but not this second occurrence. Both assertions now use the same explicit RUNNER_TEMP data path. The installer artifact was not published by the failed run.
+
+
+- Fourth installer CI attempt (run 51891690530) passed PyInstaller, Inno Setup compilation, silent install, migrations, first-admin status, packaged server startup, Health and Portal checks, stop/PID cleanup, and uninstall while preserving the database. Artifact upload alone failed because a backslash was accidentally retained before the GitHub Actions run-number expression in the artifact name. The workflow now removes that invalid character; the previous run did not publish an artifact.
